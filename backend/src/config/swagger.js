@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import swaggerJsdoc from "swagger-jsdoc";
 
 const routesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "routes");
+const apiPort = process.env.PORT || 8000;
 
 const errorResponse = (description, example) => ({
   description,
@@ -24,7 +25,7 @@ const options = {
         "API REST de gestion de projets et de tâches (authentification JWT, projets, contributeurs, tâches, commentaires, tableau de bord).\n\n" +
         "Toutes les réponses suivent le format `{ success, message, data?, error? }`.",
     },
-    servers: [{ url: "http://localhost:8000", description: "Serveur de développement" }],
+    servers: [{ url: `http://localhost:${apiPort}`, description: "Serveur de développement" }],
     tags: [
       { name: "Authentification" },
       { name: "Utilisateurs" },

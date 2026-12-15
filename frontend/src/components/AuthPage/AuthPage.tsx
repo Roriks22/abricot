@@ -5,7 +5,7 @@ import Image from "next/image";
 import heroConnexion from "../../assets/images/hero_connexion.jpg";
 import heroInscription from "../../assets/images/hero_inscription.jpg";
 import logo from "../../assets/images/logo-abricot.png";
-import "./AuthPage.scss";
+import style from "./AuthPage.module.scss";
 
 type AuthMode = "login" | "register";
 
@@ -15,38 +15,48 @@ function AuthPage() {
   const isRegister = authMode === "register";
 
   return (
-    <main className="auth-page">
-      <section className="auth-page__form">
-        <div className="auth-page__content">
-          <Image src={logo} alt="Abricot" className="auth-page__logo" />
+    <main className={style.page}>
+      <header className={style.header}>
+        <Image
+          src={logo}
+          width={252.57}
+          height={32.17}
+          alt="Abricot"
+          className={style.logo}
+        />
+      </header>
+      <section className={style.formPanel}>
+        <div className={style.content}>
+          <h1 className={style.title}>
+            {isRegister ? "Inscription" : "Connexion"}
+          </h1>
 
-          <h1>{isRegister ? "Inscription" : "Connexion"}</h1>
-
-          <form className="auth-form">
-            <div className="auth-form__group">
+          <form className={style.form}>
+            <div className={style.group}>
               <label htmlFor="email">Email</label>
               <input type="email" id="email" name="email" required />
             </div>
 
-            <div className="auth-form__group">
+            <div className={style.group}>
               <label htmlFor="password">Mot de passe</label>
               <input type="password" id="password" name="password" required />
             </div>
 
-            <button type="submit" className="auth-form__submit">
+            <button type="submit" className={style.submit}>
               {isRegister ? "S'inscrire" : "Se connecter"}
             </button>
             {!isRegister && (
-              <a href="#" className="auth-form__forgot">
+              <a href="#" className={style.forgot}>
                 Mot de passe oublié ?
               </a>
             )}
           </form>
 
-          <p className="auth-page__switch">
+          <p className={style.switch}>
             {isRegister ? "Déjà inscrit ?" : "Pas encore de compte ?"}
             <button
               type="button"
+              className={style.switchButton}
               onClick={() => setAuthMode(isRegister ? "login" : "register")}
             >
               {isRegister ? "Se connecter" : "Créer un compte"}
@@ -55,11 +65,11 @@ function AuthPage() {
         </div>
       </section>
       {isRegister ? (
-        <section className="auth-page__visual">
+        <section className={style.visual}>
           <Image src={heroInscription} alt="" />
         </section>
       ) : (
-        <section className="auth-page__visual">
+        <section className={style.visual}>
           <Image src={heroConnexion} alt="" />
         </section>
       )}

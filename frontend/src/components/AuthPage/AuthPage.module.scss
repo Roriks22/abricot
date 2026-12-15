@@ -1,9 +1,22 @@
-.auth-page {
+@use "../../assets/styles/variables" as variables;
+
+.page {
+  position: relative;
   display: flex;
   min-height: 100vh;
   background-color: #ffffff;
 
-  &__form {
+  .header {
+    position: absolute;
+    top: 48px;
+    left: 0;
+    width: 50%;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+  }
+
+  .formPanel {
     width: 50%;
     display: flex;
     align-items: center;
@@ -11,41 +24,39 @@
     padding: 48px;
   }
 
-  &__content {
+  .content {
     width: 100%;
     max-width: 420px;
   }
 
-  &__logo {
-    width: 150px;
-    margin-bottom: 48px;
-    margin-top: 0;
+  .logo {
+    display: block;
   }
 
-  h1 {
+  .title {
     font-size: 40px;
     text-align: center;
-    color: #d3590b;
+    color: variables.$color-titre;
     margin-bottom: 12px;
     font-family: Manrope, sans-serif;
     font-weight: 700;
   }
 
-  &__subtitle {
+  .subtitle {
     color: #6b7280;
     margin-bottom: 36px;
   }
 
-  &__switch {
+  .switch {
     margin-top: 28px;
     text-align: center;
     color: #6b7280;
 
-    button {
+    .switchButton {
       border: none;
       background: none;
       color: #f59e0b;
-      font-weight: 600;
+      font-weight: 400;
       margin-left: 5px;
       cursor: pointer;
       text-decoration: underline;
@@ -53,7 +64,7 @@
     }
   }
 
-  &__visual {
+  .visual {
     width: 50%;
     min-height: 100vh;
 
@@ -65,12 +76,12 @@
   }
 }
 
-.auth-form {
+.form {
   display: flex;
   flex-direction: column;
   gap: 22px;
 
-  &__group {
+  .group {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -92,7 +103,7 @@
     }
   }
 
-  &__forgot {
+  .forgot {
     align-self: flex-end;
     color: #f59e0b;
     font-size: 14px;
@@ -103,7 +114,7 @@
     text-underline-offset: 2px;
   }
 
-  &__submit {
+  .submit {
     padding: 15px;
     border: none;
     border-radius: 8px;
@@ -117,13 +128,18 @@
 }
 
 @media (max-width: 768px) {
-  .auth-page {
-    &__form {
+  .page {
+    .header {
+      top: 32px;
+      width: 100%;
+    }
+
+    .formPanel {
       width: 100%;
       padding: 32px 24px;
     }
 
-    &__visual {
+    .visual {
       display: none;
     }
   }

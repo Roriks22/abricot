@@ -25,8 +25,12 @@ npm run dev
 ```
 
 - API : http://localhost:8000
-- Documentation interactive (Swagger) : http://localhost:8000/api-docs
+- Documentation interactive (Swagger UI) : http://localhost:8000/api-docs
+- Spécification OpenAPI JSON : http://localhost:8000/api-docs.json
 - Santé de l'API : http://localhost:8000/health
+
+L'URL de l'API utilisée par Swagger suit la variable `PORT` du fichier `.env` (8000 par défaut).
+Pour lancer la documentation, démarrez l'API avec `npm run dev`, puis ouvrez `/api-docs`.
 
 | Script | Rôle |
 |---|---|
