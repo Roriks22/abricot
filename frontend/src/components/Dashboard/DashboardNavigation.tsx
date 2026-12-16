@@ -1,5 +1,5 @@
 import Link from "next/link";
-import style from ".styles/DashboardNavigation.module.scss";
+import style from "./styles/DashboardNavigation.module.scss";
 
 function DashboardNavigation() {
   return (

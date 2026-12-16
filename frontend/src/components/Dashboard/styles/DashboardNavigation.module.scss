@@ -1,0 +1,19 @@
+@use "../../../assets/styles/variables" as variables;
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.link {
+  color: variables.$color-gray;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: variables.$color-primary;
+  }
+}

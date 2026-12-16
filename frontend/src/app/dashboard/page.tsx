@@ -1,7 +1,17 @@
+import style from "./Dashboard.module.scss";
+import DashboardHeader from "@/components/Dashboard/DashboardHeader";
+import DashboardNavigation from "@/components/Dashboard/DashboardNavigation";
+import DashboardTasks from "@/components/Dashboard/DashboardTasks";
+
 function DashboardPage() {
   return (
-    <main>
-      <h1>Dashboard</h1>
+    <main className={style.dashboard}>
+      <DashboardNavigation />
+
+      <div className={style.content}>
+        <DashboardHeader />
+        <DashboardTasks />
+      </div>
     </main>
   );
 }

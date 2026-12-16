@@ -1,0 +1,47 @@
+@use "../../../assets/styles/variables" as variables;
+
+.tasks {
+  width: 100%;
+  margin-top: 32px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: variables.$color-black;
+  }
+}
+
+.viewSwitcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  background-color: variables.$color-light-gray;
+  border-radius: 8px;
+
+  button {
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    background: transparent;
+    color: variables.$color-gray;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .active {
+    background-color: variables.$color-primary;
+    color: variables.$color-white;
+    box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1);
+  }
+}
