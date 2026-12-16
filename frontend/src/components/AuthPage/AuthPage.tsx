@@ -6,13 +6,42 @@ import heroConnexion from "../../assets/images/hero_connexion.jpg";
 import heroInscription from "../../assets/images/hero_inscription.jpg";
 import logo from "../../assets/images/logo-abricot.png";
 import style from "./AuthPage.module.scss";
+import type { FormEvent } from "react";
+import { login, register } from "@/services/auth";
 
 type AuthMode = "login" | "register";
 
 function AuthPage() {
   const [authMode, setAuthMode] = useState<AuthMode>("login");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const isRegister = authMode === "register";
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    const formData = new FormData(event.currentTarget);
+
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
+
+    try {
+      const result = isRegister
+        ? await register({ email, password })
+        : await login({ email, password });
+
+      setSuccess(result.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Une erreur est survenue.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <main className={style.page}>
@@ -21,6 +50,7 @@ function AuthPage() {
           src={logo}
           width={252.57}
           height={32.17}
+          preload
           alt="Abricot"
           className={style.logo}
         />
@@ -31,7 +61,7 @@ function AuthPage() {
             {isRegister ? "Inscription" : "Connexion"}
           </h1>
 
-          <form className={style.form}>
+          <form className={style.form} onSubmit={handleSubmit}>
             <div className={style.group}>
               <label htmlFor="email">Email</label>
               <input type="email" id="email" name="email" required />
@@ -42,9 +72,23 @@ function AuthPage() {
               <input type="password" id="password" name="password" required />
             </div>
 
-            <button type="submit" className={style.submit}>
-              {isRegister ? "S'inscrire" : "Se connecter"}
+            <button type="submit" className={style.submit} disabled={loading}>
+              {loading
+                ? "Chargement..."
+                : isRegister
+                  ? "S'inscrire"
+                  : "Se connecter"}
             </button>
+            {error && (
+              <p className={style.error} role="alert">
+                {error}
+              </p>
+            )}
+            {success && (
+              <p className={style.success} role="status">
+                {success}
+              </p>
+            )}
             {!isRegister && (
               <a href="#" className={style.forgot}>
                 Mot de passe oublié ?
@@ -64,15 +108,15 @@ function AuthPage() {
           </p>
         </div>
       </section>
-      {isRegister ? (
-        <section className={style.visual}>
-          <Image src={heroInscription} alt="" />
-        </section>
-      ) : (
-        <section className={style.visual}>
-          <Image src={heroConnexion} alt="" />
-        </section>
-      )}
+      <section className={style.visual}>
+        <Image
+          src={isRegister ? heroInscription : heroConnexion}
+          alt=""
+          fill
+          preload
+          sizes="50vw"
+        />
+      </section>
     </main>
   );
 }
