@@ -12,6 +12,10 @@ function DashboardPage() {
         <DashboardHeader />
         <DashboardTasks />
       </div>
+      <footer className={style.footer}>
+        <span className={style.footerBrand}>ABRICOT</span>
+        <span>Abricot 2025</span>
+      </footer>
     </main>
   );
 }

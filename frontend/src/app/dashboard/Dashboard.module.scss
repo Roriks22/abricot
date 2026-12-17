@@ -1,15 +1,43 @@
 @use "../../assets/styles/variables" as variables;
 
 .dashboard {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
-  padding: 32px 48px;
-  background-color: variables.$color-white;
+  background-color: #f7f8fa;
 }
 
 .content {
-  max-width: 1400px;
-  margin: 40px auto 0;
+  width: min(1120px, calc(100% - 48px));
+  flex: 1;
+  margin: 42px auto 48px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 0;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  padding: 12px max(24px, calc((100% - 1120px) / 2));
+  border-top: 1px solid #eceef1;
+  background: variables.$color-white;
+  color: variables.$color-gray;
+  font-size: 11px;
+}
+
+.footerBrand {
+  color: #191919;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.07em;
+}
+
+@media (max-width: 640px) {
+  .content {
+    width: calc(100% - 32px);
+    margin-top: 30px;
+  }
 }

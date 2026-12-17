@@ -4,11 +4,8 @@ function DashboardHeader() {
   return (
     <header className={style.header}>
       <div className={style.welcome}>
-        <h1>Bonjour Alice Dupont</h1>
-        <p>Ravi de vous retrouver sur votre espace de travail.</p>
-      </div>
-      <div className={style.avatar} aria-label="Profil de Alice Dupont">
-        AD
+        <h1>Tableau de bord</h1>
+        <p>Bonjour Alice Dupont, voici un aperçu de vos projets et tâches.</p>
       </div>
     </header>
   );

@@ -2,33 +2,18 @@
 
 .header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  align-items: flex-start;
 }
 
 .welcome {
   h1 {
-    font-size: 24px;
-    font-weight: 700;
+    font-size: 21px;
+    font-weight: 650;
     color: variables.$color-black;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   p {
     font-size: 14px;
     color: variables.$color-gray;
   }
-}
-
-.avatar {
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background-color: variables.$color-primary;
-  color: variables.$color-white;
-  font-size: 16px;
-  font-weight: 600;
 }

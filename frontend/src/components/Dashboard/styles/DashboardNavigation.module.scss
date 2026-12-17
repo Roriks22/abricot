@@ -1,19 +1,159 @@
 @use "../../../assets/styles/variables" as variables;
 
 .navigation {
-  display: flex;
+  width: 100%;
+  min-height: 76px;
+  border-bottom: 1px solid #eceef1;
+  background: variables.$color-white;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 32px;
+  column-gap: clamp(8px, 2vw, 24px);
+  width: min(1120px, calc(100% - 48px));
+  min-height: 76px;
+  margin: 0 auto;
+}
+
+.brand {
+  display: inline-flex;
+  grid-column: 1;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-self: start;
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+.links {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+  justify-self: center;
+  gap: 22px;
 }
 
 .link {
-  color: variables.$color-gray;
-  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 0 17px;
+  border-radius: 7px;
+  color: variables.$color-titre;
+  font-size: 13px;
   font-weight: 500;
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
 
   &:hover {
-    color: variables.$color-primary;
+    background: #fff3eb;
+  }
+
+  svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+  }
+}
+
+.active {
+  background: #1d1d1f;
+  color: variables.$color-white;
+
+  &:hover {
+    background: #2b2b2e;
+  }
+}
+
+.avatar {
+  display: flex;
+  grid-column: 3;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #ffeadf;
+  color: #a44c22;
+  font-size: 12px;
+  font-weight: 600;
+  justify-self: end;
+}
+
+@media (max-width: 640px) {
+  .inner {
+    width: calc(100% - 32px);
+    min-height: 68px;
+  }
+
+  .navigation {
+    min-height: 68px;
+  }
+
+  .brand img {
+    width: 112px;
+    height: auto;
+  }
+
+  .links {
+    gap: 4px;
+  }
+
+  .link {
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .inner {
+    width: calc(100% - 24px);
+  }
+
+  .brand img {
+    width: 96px;
+  }
+}
+
+@media (max-width: 380px) {
+  .links {
+    gap: 2px;
+  }
+
+  .link {
+    gap: 4px;
+    padding: 0 6px;
+    font-size: 10px;
+  }
+
+  .brand img {
+    width: 84px;
+  }
+}
+
+@media (max-width: 340px) {
+  .linkLabel {
+    display: none;
+  }
+
+  .link {
+    padding: 0 7px;
   }
 }
