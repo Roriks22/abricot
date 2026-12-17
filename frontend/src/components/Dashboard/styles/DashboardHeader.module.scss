@@ -2,7 +2,9 @@
 
 .header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
 }
 
 .welcome {
@@ -15,5 +17,47 @@
   p {
     font-size: 14px;
     color: variables.$color-gray;
+  }
+}
+
+.createProject {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 6px;
+  background: #1d1d1f;
+  color: variables.$color-white;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.18s ease;
+
+  &:hover {
+    background: #2b2b2e;
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgb(211 89 11 / 35%);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
