@@ -89,6 +89,19 @@
   justify-self: end;
 }
 
+.profile {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  justify-self: end;
+  gap: 10px;
+}
+
+.profileError {
+  color: #a44c22;
+  font-size: 11px;
+}
+
 @media (max-width: 640px) {
   .inner {
     width: calc(100% - 32px);
@@ -119,6 +132,11 @@
     width: 34px;
     height: 34px;
     font-size: 10px;
+  }
+
+  .profileError {
+    max-width: 120px;
+    text-align: right;
   }
 }
 

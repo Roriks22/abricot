@@ -47,8 +47,37 @@ export interface Task {
   comments: TaskComment[];
 }
 
+export interface TaskInput {
+  title: string;
+  description: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  dueDate: string | null;
+  assigneeIds: string[];
+}
+
+export interface TaskResponse {
+  success: boolean;
+  message: string;
+  data: { task: Task };
+}
+
+export interface TaskCommentResponse {
+  success: boolean;
+  message: string;
+  data: { comment: TaskComment };
+}
+
 export interface AssignedTasksResponse {
   success: boolean;
   message: string;
   data: { tasks: Task[] };
+}
+
+export interface ProjectTasksResponse {
+  success: boolean;
+  message: string;
+  data: {
+    tasks: Task[];
+  };
 }

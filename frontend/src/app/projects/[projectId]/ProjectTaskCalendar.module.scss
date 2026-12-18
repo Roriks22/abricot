@@ -1,0 +1,176 @@
+@use "../../../assets/styles/variables" as variables;
+
+.calendar {
+  display: grid;
+  gap: 16px;
+}
+
+.calendarToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h3 {
+    margin: 0;
+    color: variables.$color-black;
+    font-size: 15px;
+    font-weight: 600;
+  }
+}
+
+.monthNavigation {
+  display: flex;
+  gap: 6px;
+
+  button {
+    display: flex;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e6e8eb;
+    border-radius: 6px;
+    background: variables.$color-white;
+    color: variables.$color-black;
+    cursor: pointer;
+
+    &:hover {
+      background: #f7f8fa;
+    }
+
+    &:focus-visible {
+      outline: 3px solid rgb(211 89 11 / 35%);
+      outline-offset: 2px;
+    }
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+  }
+}
+
+.calendarScroller {
+  overflow-x: auto;
+  border: 1px solid #e6e8eb;
+  border-radius: 6px;
+
+  &:focus-visible {
+    outline: 3px solid rgb(211 89 11 / 35%);
+    outline-offset: 2px;
+  }
+}
+
+.calendarTable {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th {
+    height: 36px;
+    border-bottom: 1px solid #e6e8eb;
+    background: #f7f8fa;
+    color: variables.$color-gray;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  td {
+    height: 104px;
+    padding: 6px;
+    border: 1px solid #eceef1;
+    background: variables.$color-white;
+    vertical-align: top;
+  }
+}
+
+.outsideMonth {
+  background: #f9fafb !important;
+  color: #9ca3af;
+}
+
+.dayNumber {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: variables.$color-black;
+  font-size: 11px;
+}
+
+.dayTasks,
+.undatedTasks {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendarTask {
+  display: block;
+  overflow: hidden;
+  padding: 3px 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taskTodo {
+  background: #ffe8e8;
+  color: #b42318;
+}
+
+.taskInProgress {
+  background: #fff0d6;
+  color: #9a5b00;
+}
+
+.taskDone {
+  background: #e7f7ed;
+  color: #18743a;
+}
+
+.taskCancelled {
+  background: #eceef1;
+  color: #4b5563;
+}
+
+.moreTasks {
+  color: variables.$color-gray;
+  font-size: 10px;
+}
+
+.undatedSection {
+  h4 {
+    margin: 0;
+    color: variables.$color-black;
+    font-size: 12px;
+    font-weight: 600;
+  }
+}
+
+.undatedTasks {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

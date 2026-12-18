@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import heroConnexion from "../../assets/images/hero_connexion.jpg";
 import heroInscription from "../../assets/images/hero_inscription.jpg";
 import logo from "../../assets/images/logo-abricot.png";
@@ -12,6 +13,7 @@ import { login, register } from "@/services/auth";
 type AuthMode = "login" | "register";
 
 function AuthPage() {
+  const router = useRouter();
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -34,6 +36,11 @@ function AuthPage() {
       const result = isRegister
         ? await register({ email, password })
         : await login({ email, password });
+
+      if (!isRegister) {
+        router.replace("/dashboard");
+        return;
+      }
 
       setSuccess(result.message);
     } catch (err) {

@@ -59,10 +59,25 @@ export const getProjects = async (req, res) => {
     orderBy: { updatedAt: "desc" },
   });
 
+  const completedTasks = projects.length
+    ? await prisma.task.groupBy({
+        by: ["projectId"],
+        where: {
+          projectId: { in: projects.map((project) => project.id) },
+          status: "DONE",
+        },
+        _count: { _all: true },
+      })
+    : [];
+  const completedTaskCounts = new Map(
+    completedTasks.map((entry) => [entry.projectId, entry._count._all]),
+  );
+
   sendSuccess(res, "Projets récupérés avec succès", {
     projects: projects.map((project) => ({
       ...project,
       userRole: resolveUserRole(project, req.user.id),
+      completedTaskCount: completedTaskCounts.get(project.id) ?? 0,
     })),
   });
 };
