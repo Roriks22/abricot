@@ -1,0 +1,22 @@
+# Dependencies and build outputs
+node_modules/
+.next/
+out/
+dist/
+
+# Local environment variables
+.env
+.env.local
+.env.*.local
+
+# SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+
+# Editors and logs
+.DS_Store
+.idea/
+.vscode/
+*.log

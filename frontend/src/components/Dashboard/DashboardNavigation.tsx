@@ -13,7 +13,7 @@ import type { User } from "@/types/auth";
 import style from "./styles/DashboardNavigation.module.scss";
 
 type DashboardNavigationProps = {
-  activePage?: "dashboard" | "projects";
+  activePage?: "dashboard" | "projects" | "profile";
 };
 
 function DashboardNavigation({
@@ -73,16 +73,18 @@ function DashboardNavigation({
               {profileError}
             </span>
           )}
-          <div
-            className={style.avatar}
+          <Link
+            href="/profile"
+            className={`${style.avatar} ${activePage === "profile" ? style.avatarActive : ""}`}
             aria-label={
               user
                 ? `Profil de ${getUserDisplayName(user)}`
                 : "Profil utilisateur"
             }
+            aria-current={activePage === "profile" ? "page" : undefined}
           >
             {user ? getUserInitials(user) : "?"}
-          </div>
+          </Link>
         </div>
       </div>
     </nav>

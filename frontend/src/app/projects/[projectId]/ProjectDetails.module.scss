@@ -84,6 +84,17 @@
   text-decoration: underline;
 }
 
+.deleteProject {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b42318;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  text-decoration: underline;
+}
+
 .projectActions {
   display: flex;
   align-items: center;
@@ -417,6 +428,7 @@
   padding: 14px 16px 0;
   border: 1px solid #e6e8eb;
   border-radius: 8px;
+  scroll-margin-top: 24px;
 }
 
 .taskHeading {
@@ -578,6 +590,10 @@
 
     &:hover {
       background: #f7f8fa;
+    }
+
+    .dangerMenuItem {
+      color: #b42318 !important;
     }
   }
 }
@@ -750,65 +766,57 @@
   }
 }
 
-.aiOverlay {
-  position: fixed;
-  z-index: 30;
-  inset: 0;
-  display: grid;
-  align-items: center;
-  justify-items: center;
-  padding: 20px;
-  background: rgb(20 20 20 / 45%);
-}
+.commentActionsInline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
 
-.aiDialog {
-  width: min(440px, 100%);
-  padding: 22px;
-  border-radius: 10px;
-  background: variables.$color-white;
-  box-shadow: 0 16px 48px rgb(0 0 0 / 18%);
-
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-  }
-
-  h2 {
-    margin: 0;
+  button {
+    min-height: 26px;
+    padding: 0 8px;
+    border: 1px solid #dfe3e8;
+    border-radius: 5px;
+    background: variables.$color-white;
     color: variables.$color-black;
-    font-size: 17px;
-  }
-
-  header button {
-    width: 30px;
-    height: 30px;
-    border: 0;
-    background: transparent;
-    color: variables.$color-gray;
     cursor: pointer;
-    font-size: 23px;
-  }
+    font: inherit;
+    font-size: 10px;
 
-  p {
-    margin: 14px 0 20px;
-    color: variables.$color-gray;
-    font-size: 13px;
-    line-height: 1.5;
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgb(211 89 11 / 35%);
+      outline-offset: 1px;
+    }
   }
 }
 
-.aiManualButton {
-  min-height: 38px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 6px;
-  background: #1d1d1f;
-  color: variables.$color-white;
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
+.commentEditForm {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+
+  textarea {
+    width: 100%;
+    min-height: 70px;
+    padding: 8px;
+    border: 1px solid #dfe3e8;
+    border-radius: 6px;
+    color: variables.$color-black;
+    font: inherit;
+    font-size: 11px;
+    resize: vertical;
+
+    &:focus-visible {
+      outline: 2px solid rgb(211 89 11 / 35%);
+      outline-offset: 1px;
+    }
+  }
 }
 
 @media (max-width: 640px) {
@@ -842,4 +850,5 @@
   .taskHeading {
     align-items: flex-start;
   }
+
 }

@@ -5,15 +5,18 @@
   z-index: 20;
   inset: 0;
   display: grid;
+  overflow-y: auto;
   align-items: center;
   justify-items: center;
   padding: 20px;
-  background: rgb(20 20 20 / 45%);
+  background: rgb(0 0 0 / 88%);
 }
 
 .dialog {
-  width: min(460px, 100%);
-  padding: 24px;
+  width: min(470px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 38px;
   border-radius: 10px;
   background: variables.$color-white;
   box-shadow: 0 16px 48px rgb(0 0 0 / 18%);
@@ -24,22 +27,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 30px;
 
   h2 {
     margin: 0;
     color: variables.$color-black;
-    font-size: 18px;
+    font-size: 22px;
+    font-weight: 500;
   }
 }
 
 .closeButton {
   width: 32px;
   height: 32px;
+  flex: 0 0 auto;
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: variables.$color-gray;
+  color: #8b929c;
   cursor: pointer;
   font-size: 24px;
   line-height: 1;
@@ -47,25 +52,28 @@
 
 .form {
   display: grid;
-  gap: 16px;
+  gap: 20px;
 
-  label {
+  > label,
+  .collaboratorField > label {
     display: grid;
-    gap: 7px;
+    gap: 8px;
     color: variables.$color-black;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
   }
 
-  input,
+  input:not([type="checkbox"]),
   textarea {
     width: 100%;
-    padding: 10px 12px;
+    min-height: 42px;
+    padding: 10px 13px;
     border: 1px solid #e1e4e8;
-    border-radius: 6px;
-    color: variables.$color-black;
+    border-radius: 5px;
+    background: variables.$color-white;
+    color: #78818e;
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   textarea {
@@ -73,41 +81,128 @@
   }
 }
 
-.actions {
-  display: flex;
-  justify-content: flex-end;
+.collaboratorField {
+  display: grid;
   gap: 8px;
-  margin-top: 4px;
 
-  button {
-    min-height: 38px;
-    padding: 0 14px;
-    border-radius: 6px;
-    cursor: pointer;
-    font: inherit;
-    font-size: 12px;
-
-    &:disabled {
-      cursor: wait;
-      opacity: 0.65;
-    }
+  > label {
+    color: variables.$color-black;
+    font-size: 14px;
+    font-weight: 500;
   }
 }
 
-.cancelButton {
+.collaboratorSelect {
+  position: relative;
+}
+
+.collaboratorTrigger {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 13px;
   border: 1px solid #e1e4e8;
+  border-radius: 5px;
   background: variables.$color-white;
+  color: #78818e;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: #1d1d1f;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgb(211 89 11 / 25%);
+    outline-offset: 2px;
+  }
+}
+
+.collaboratorOptions {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  padding: 10px;
+  border: 1px solid #e1e4e8;
+  border-radius: 6px;
+  background: variables.$color-white;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 12%);
+}
+
+.collaboratorResults {
+  display: grid;
+  max-height: 160px;
+  gap: 8px;
+  overflow-y: auto;
+  margin-top: 8px;
+
+  > p {
+    margin: 0;
+    color: variables.$color-gray;
+    font-size: 12px;
+  }
+}
+
+.collaboratorOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: variables.$color-black;
+  cursor: pointer;
+  font-size: 12px;
+
+  input {
+    margin: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 20px;
 }
 
 .submitButton {
+  width: 143px;
+  min-height: 40px;
+  padding: 0 12px;
   border: 0;
+  border-radius: 8px;
   background: #1d1d1f;
   color: variables.$color-white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+
+  &:disabled {
+    background: #e5e7eb;
+    color: #98a2b3;
+    cursor: not-allowed;
+  }
 }
 
 .error {
   margin: 0;
   color: #b42318;
   font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .dialog {
+    padding: 28px 20px;
+  }
 }

@@ -1,7 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { createTaskComment } from "@/services/task";
+import {
+  createTaskComment,
+  deleteTaskComment,
+  updateTaskComment,
+} from "@/services/task";
 import type { User } from "@/types/auth";
 import type { Task, TaskComment } from "@/types/task";
 import style from "./ProjectDetails.module.scss";
@@ -12,6 +16,9 @@ type TaskCommentsProps = {
   currentUser: User | null;
   currentUserError: string;
   onCommentCreated: (comment: TaskComment) => void;
+  onCommentUpdated: (comment: TaskComment) => void;
+  onCommentDeleted: (commentId: string) => void;
+  isProjectAdmin: boolean;
 };
 
 function getInitials(name: string | null, email: string) {
@@ -42,10 +49,56 @@ function TaskComments({
   currentUser,
   currentUserError,
   onCommentCreated,
+  onCommentUpdated,
+  onCommentDeleted,
+  isProjectAdmin,
 }: TaskCommentsProps) {
   const [content, setContent] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [editingContent, setEditingContent] = useState("");
+  const [commentActionError, setCommentActionError] = useState("");
+
+  async function handleUpdateComment(comment: TaskComment) {
+    const trimmedContent = editingContent.trim();
+    if (!trimmedContent) return;
+
+    setCommentActionError("");
+    try {
+      const result = await updateTaskComment(
+        projectId,
+        task.id,
+        comment.id,
+        trimmedContent,
+      );
+      onCommentUpdated(result.data.comment);
+      setEditingCommentId(null);
+      setEditingContent("");
+    } catch (updateError) {
+      setCommentActionError(
+        updateError instanceof Error
+          ? updateError.message
+          : "Impossible de modifier le commentaire.",
+      );
+    }
+  }
+
+  async function handleDeleteComment(comment: TaskComment) {
+    if (!window.confirm("Supprimer ce commentaire ?")) return;
+
+    setCommentActionError("");
+    try {
+      await deleteTaskComment(projectId, task.id, comment.id);
+      onCommentDeleted(comment.id);
+    } catch (deleteError) {
+      setCommentActionError(
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Impossible de supprimer le commentaire.",
+      );
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,6 +153,64 @@ function TaskComments({
                     </time>
                   </div>
                   <p>{comment.content}</p>
+                  {(comment.authorId === currentUser?.id ||
+                    isProjectAdmin) && (
+                    <div className={style.commentActionsInline}>
+                      {comment.authorId === currentUser?.id && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingCommentId(comment.id);
+                            setEditingContent(comment.content);
+                          }}
+                        >
+                          Modifier
+                        </button>
+                      )}
+                      {(comment.authorId === currentUser?.id ||
+                        isProjectAdmin) && (
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteComment(comment)}
+                        >
+                          Supprimer
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {editingCommentId === comment.id && (
+                    <div className={style.commentEditForm}>
+                      <label className={style.visuallyHidden} htmlFor={`edit-comment-${comment.id}`}>
+                        Modifier le commentaire
+                      </label>
+                      <textarea
+                        id={`edit-comment-${comment.id}`}
+                        value={editingContent}
+                        maxLength={2000}
+                        onChange={(event) =>
+                          setEditingContent(event.target.value)
+                        }
+                      />
+                      <div className={style.commentActionsInline}>
+                        <button
+                          type="button"
+                          disabled={!editingContent.trim()}
+                          onClick={() => void handleUpdateComment(comment)}
+                        >
+                          Enregistrer
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingCommentId(null);
+                            setEditingContent("");
+                          }}
+                        >
+                          Annuler
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </article>
             ))}
@@ -109,6 +220,11 @@ function TaskComments({
         {currentUserError && (
           <p className={style.commentError} role="alert">
             {currentUserError}
+          </p>
+        )}
+        {commentActionError && (
+          <p className={style.commentError} role="alert">
+            {commentActionError}
           </p>
         )}
 

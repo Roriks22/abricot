@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { getProjects } from "@/services/project";
-import type { Project } from "@/types/project";
+import { createProject, getProjects } from "@/services/project";
+import type { Project, ProjectUser } from "@/types/project";
 import DashboardNavigation from "@/components/Dashboard/DashboardNavigation";
 import ProjectFormModal from "@/components/Projects/ProjectFormModal";
-import { createProject } from "@/services/project";
 import style from "./Projects.module.scss";
 
 function getInitials(name: string | null) {
@@ -27,8 +26,16 @@ function ProjectsPage() {
   const [error, setError] = useState("");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  async function handleCreateProject(name: string, description: string) {
-    const result = await createProject({ name, description });
+  async function handleCreateProject(
+    name: string,
+    description: string,
+    collaborators: ProjectUser[],
+  ) {
+    const result = await createProject({
+      name,
+      description,
+      contributors: collaborators.map((collaborator) => collaborator.email),
+    });
     setProjects((currentProjects) => [result.data.project, ...currentProjects]);
     setIsCreateModalOpen(false);
   }
@@ -51,6 +58,15 @@ function ProjectsPage() {
 
     void loadProjects();
   }, []);
+
+  const filteredProjects = useMemo(() => {
+    return projects.filter((project) =>
+      [project.name, project.description]
+        .filter(Boolean)
+        .join(" ")
+        .toLocaleLowerCase("fr"),
+    );
+  }, [projects]);
 
   return (
     <main className={style.page}>
@@ -90,9 +106,17 @@ function ProjectsPage() {
           <p className={style.message}>Vous n’avez pas encore de projet.</p>
         )}
 
-        {!loading && !error && projects.length > 0 && (
+        {!loading &&
+          !error &&
+          projects.length > 0 &&
+          filteredProjects.length === 0 && (
+            <p className={style.message}>
+              Aucun projet ne correspond à votre recherche.
+            </p>
+          )}
+        {!loading && !error && filteredProjects.length > 0 && (
           <section className={style.grid} aria-label="Liste des projets">
-            {projects.map((project) => {
+            {filteredProjects.map((project) => {
               const total = project._count.tasks;
               const completed = project.completedTaskCount ?? 0;
               const progress =
@@ -159,9 +183,7 @@ function ProjectsPage() {
                             key={member.id}
                             title={member.user.name ?? member.user.email}
                           >
-                            {getInitials(
-                              member.user.name ?? member.user.email,
-                            )}
+                            {getInitials(member.user.name ?? member.user.email)}
                           </span>
                         ))}
                       </div>
@@ -180,7 +202,7 @@ function ProjectsPage() {
       {isCreateModalOpen && (
         <ProjectFormModal
           title="Créer un projet"
-          submitLabel="Créer le projet"
+          submitLabel="Ajouter un projet"
           onClose={() => setIsCreateModalOpen(false)}
           onSubmit={handleCreateProject}
         />

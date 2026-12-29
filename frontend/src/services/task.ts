@@ -1,10 +1,37 @@
 import type {
   AssignedTasksResponse,
+  AiTaskSuggestionsResponse,
   ProjectTasksResponse,
+  ProjectsWithTasksResponse,
   TaskCommentResponse,
   TaskInput,
   TaskResponse,
 } from "@/types/task";
+
+export async function generateProjectTaskSuggestions(
+  projectId: string,
+  prompt: string,
+): Promise<AiTaskSuggestionsResponse> {
+  const response = await fetch(
+    `/api/projects/${encodeURIComponent(projectId)}/tasks/generate`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ prompt }),
+    },
+  );
+  const data: AiTaskSuggestionsResponse = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message || "Erreur lors de la génération des tâches.",
+    );
+  }
+
+  return data;
+}
 
 export async function getAssignedTasks(): Promise<AssignedTasksResponse> {
   const response = await fetch("/api/dashboard/assigned-tasks", {
@@ -16,6 +43,21 @@ export async function getAssignedTasks(): Promise<AssignedTasksResponse> {
   if (!response.ok) {
     throw new Error(
       data.message || "Erreur lors de la récupération des tâches.",
+    );
+  }
+
+  return data;
+}
+
+export async function getProjectsWithAssignedTasks(): Promise<ProjectsWithTasksResponse> {
+  const response = await fetch("/api/dashboard/projects-with-tasks", {
+    method: "GET",
+  });
+  const data: ProjectsWithTasksResponse = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message || "Erreur lors de la récupération des projets.",
     );
   }
 
@@ -114,4 +156,58 @@ export async function createTaskComment(
   }
 
   return data;
+}
+
+export async function updateTaskComment(
+  projectId: string,
+  taskId: string,
+  commentId: string,
+  content: string,
+): Promise<TaskCommentResponse> {
+  const response = await fetch(
+    `/api/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/comments/${encodeURIComponent(commentId)}`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content }),
+    },
+  );
+  const data: TaskCommentResponse = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Impossible de modifier le commentaire.");
+  }
+
+  return data;
+}
+
+export async function deleteTaskComment(
+  projectId: string,
+  taskId: string,
+  commentId: string,
+): Promise<void> {
+  const response = await fetch(
+    `/api/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/comments/${encodeURIComponent(commentId)}`,
+    { method: "DELETE" },
+  );
+  const data: { message?: string } = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Impossible de supprimer le commentaire.");
+  }
+}
+
+export async function deleteProjectTask(
+  projectId: string,
+  taskId: string,
+): Promise<void> {
+  const response = await fetch(
+    `/api/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}`,
+    { method: "DELETE" },
+  );
+  const data: { message?: string } = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Impossible de supprimer la tâche.");
+  }
 }

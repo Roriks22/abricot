@@ -3,85 +3,37 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { getProject, updateProject } from "@/services/project";
-import type { Project } from "@/types/project";
+import {
+  addProjectContributor,
+  deleteProject,
+  getProject,
+  removeProjectContributor,
+  updateProject,
+} from "@/services/project";
+import type { Project, ProjectUser } from "@/types/project";
 import DashboardNavigation from "@/components/Dashboard/DashboardNavigation";
 import style from "./ProjectDetails.module.scss";
 import {
   createProjectTask,
+  deleteProjectTask,
   getProjectTasks,
   updateProjectTask,
 } from "@/services/task";
 import type { Task, TaskInput, TaskStatus } from "@/types/task";
 import ProjectTaskCalendar from "./ProjectTaskCalendar";
+import ProjectTaskList from "./ProjectTaskList";
+import AiTaskModal from "./AiTaskModal";
 import ProjectFormModal from "@/components/Projects/ProjectFormModal";
 import TaskFormModal from "@/components/Projects/TaskFormModal";
 import Image from "next/image";
 import listViewIcon from "@/assets/images/group.png";
 import calendarViewIcon from "@/assets/images/union.png";
-import calendar from "@/assets/images/calendar.png";
 import { getCurrentUser } from "@/services/user";
 import type { User } from "@/types/auth";
 import type { TaskComment } from "@/types/task";
-import TaskComments from "./TaskComments";
+import { getInitials, sortTasks } from "./projectUtils";
 
-function getInitials(name: string | null, email: string) {
-  const displayName = name?.trim() || email;
-
-  return displayName
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
-}
-
-const taskStatusLabels: Record<TaskStatus, string> = {
-  TODO: "À faire",
-  IN_PROGRESS: "En cours",
-  DONE: "Terminée",
-  CANCELLED: "Annulée",
-};
-
-const taskStatusStyles: Record<TaskStatus, string> = {
-  TODO: style.taskStatusTodo,
-  IN_PROGRESS: style.taskStatusInProgress,
-  DONE: style.taskStatusDone,
-  CANCELLED: style.taskStatusCancelled,
-};
-
-const taskPriorityOrder = {
-  URGENT: 4,
-  HIGH: 3,
-  MEDIUM: 2,
-  LOW: 1,
-} as const;
-
-function sortTasks(tasks: Task[]) {
-  return [...tasks].sort((first, second) => {
-    const priorityDifference =
-      taskPriorityOrder[second.priority] - taskPriorityOrder[first.priority];
-
-    if (priorityDifference !== 0) return priorityDifference;
-    if (!first.dueDate && !second.dueDate) return 0;
-    if (!first.dueDate) return 1;
-    if (!second.dueDate) return -1;
-
-    return (
-      new Date(first.dueDate).getTime() - new Date(second.dueDate).getTime()
-    );
-  });
-}
-
-function formatDueDate(dueDate: string | null) {
-  if (!dueDate) return "Sans échéance";
-
-  return new Intl.DateTimeFormat("fr-FR", {
-    day: "numeric",
-    month: "short",
-  }).format(new Date(dueDate));
-}
-
+/** Charge les données et coordonne les actions de la page projet. */
 function ProjectDetailsPage() {
   const params = useParams<{ projectId: string }>();
   const projectId = params?.projectId;
@@ -99,10 +51,11 @@ function ProjectDetailsPage() {
   const [isTaskFormOpen, setIsTaskFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [isProjectFormOpen, setIsProjectFormOpen] = useState(false);
-  const [isAiNoticeOpen, setIsAiNoticeOpen] = useState(false);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [currentUserError, setCurrentUserError] = useState("");
 
+  /** Actualise les commentaires localement sans recharger les tâches. */
   function handleCommentCreated(taskId: string, comment: TaskComment) {
     setTasks((currentTasks) =>
       currentTasks.map((task) =>
@@ -113,13 +66,87 @@ function ProjectDetailsPage() {
     );
   }
 
-  async function handleSaveProject(name: string, description: string) {
+  function handleCommentUpdated(taskId: string, comment: TaskComment) {
+    setTasks((currentTasks) =>
+      currentTasks.map((task) =>
+        task.id === taskId
+          ? {
+              ...task,
+              comments: task.comments.map((currentComment) =>
+                currentComment.id === comment.id ? comment : currentComment,
+              ),
+            }
+          : task,
+      ),
+    );
+  }
+
+  function handleCommentDeleted(taskId: string, commentId: string) {
+    setTasks((currentTasks) =>
+      currentTasks.map((task) =>
+        task.id === taskId
+          ? {
+              ...task,
+              comments: task.comments.filter(
+                (comment) => comment.id !== commentId,
+              ),
+            }
+          : task,
+      ),
+    );
+  }
+
+  /** Enregistre les informations du projet et synchronise ses contributeurs. */
+  async function handleSaveProject(
+    name: string,
+    description: string,
+    collaborators: ProjectUser[],
+  ) {
     if (!projectId) throw new Error("Identifiant du projet manquant.");
     const result = await updateProject(projectId, { name, description });
     setProject(result.data.project);
+
+    let updatedMembers = result.data.project.members;
+    const selectedCollaboratorIds = new Set(
+      collaborators.map((collaborator) => collaborator.id),
+    );
+    const currentCollaboratorIds = new Set(
+      updatedMembers.map((member) => member.userId),
+    );
+
+    for (const member of updatedMembers) {
+      if (!selectedCollaboratorIds.has(member.userId)) {
+        await removeProjectContributor(projectId, member.userId);
+        updatedMembers = updatedMembers.filter(
+          (currentMember) => currentMember.userId !== member.userId,
+        );
+        setProject((currentProject) =>
+          currentProject
+            ? { ...currentProject, members: updatedMembers }
+            : currentProject,
+        );
+      }
+    }
+
+    for (const collaborator of collaborators) {
+      if (!currentCollaboratorIds.has(collaborator.id)) {
+        const addedMember = await addProjectContributor(
+          projectId,
+          collaborator.email,
+        );
+        updatedMembers = [...updatedMembers, addedMember.data.member];
+        setProject((currentProject) =>
+          currentProject
+            ? { ...currentProject, members: updatedMembers }
+            : currentProject,
+        );
+      }
+    }
+
     setIsProjectFormOpen(false);
   }
 
+  /** Enregistre une tâche créée ou modifiée puis actualise la liste locale. */
   async function handleSaveTask(taskInput: TaskInput) {
     if (!projectId) throw new Error("Identifiant du projet manquant.");
 
@@ -141,9 +168,46 @@ function ProjectDetailsPage() {
     setIsTaskFormOpen(false);
   }
 
+  async function handleDeleteTask(task: Task) {
+    if (!projectId) throw new Error("Identifiant du projet manquant.");
+    if (!window.confirm(`Supprimer la tâche « ${task.title} » ?`)) return;
+
+    try {
+      await deleteProjectTask(projectId, task.id);
+      setTasks((currentTasks) =>
+        currentTasks.filter((currentTask) => currentTask.id !== task.id),
+      );
+    } catch (deleteError) {
+      setTasksError(
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Impossible de supprimer la tâche.",
+      );
+    }
+  }
+
+  async function handleDeleteProject() {
+    if (!projectId) throw new Error("Identifiant du projet manquant.");
+    if (!window.confirm("Supprimer définitivement ce projet et toutes ses tâches ?")) {
+      return;
+    }
+
+    await deleteProject(projectId);
+    window.location.href = "/projects";
+  }
+
+  /** Ajoute à la page les tâches enregistrées depuis la fenêtre IA. */
+  function handleAiTasksAdded(addedTasks: Task[]) {
+    setTasks((currentTasks) => sortTasks([...currentTasks, ...addedTasks]));
+  }
+
   function openCreateTask() {
     setEditingTask(null);
     setIsTaskFormOpen(true);
+  }
+
+  function openAiModal() {
+    setIsAiModalOpen(true);
   }
 
   useEffect(() => {
@@ -223,6 +287,21 @@ function ProjectDetailsPage() {
     void loadTasks();
   }, [projectId]);
 
+  useEffect(() => {
+    if (tasksLoading || taskView !== "list") return;
+
+    const taskHash = window.location.hash.match(/^#task-(.+)$/);
+    if (!taskHash) return;
+
+    const frameId = window.requestAnimationFrame(() => {
+      document
+        .getElementById(`task-${decodeURIComponent(taskHash[1])}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [taskView, tasksLoading]);
+
   return (
     <main className={style.page}>
       <DashboardNavigation activePage="projects" />
@@ -262,14 +341,30 @@ function ProjectDetailsPage() {
               <div className={style.projectInfo}>
                 <div className={style.projectNameRow}>
                   <h1>{project.name}</h1>
-                  {project.userRole === "ADMIN" && (
-                    <button
-                      type="button"
-                      className={style.editProject}
-                      onClick={() => setIsProjectFormOpen(true)}
-                    >
-                      Modifier
-                    </button>
+                  {(project.userRole === "ADMIN" ||
+                    project.ownerId === currentUser?.id) && (
+                        <>
+                          <button
+                            type="button"
+                            className={style.editProject}
+                            onClick={() => setIsProjectFormOpen(true)}
+                          >
+                            Modifier
+                          </button>
+                          {project.ownerId === currentUser?.id && (
+                            <button
+                              type="button"
+                              className={style.deleteProject}
+                              onClick={() => void handleDeleteProject().catch((deleteError) => setError(
+                                deleteError instanceof Error
+                                  ? deleteError.message
+                                  : "Impossible de supprimer le projet.",
+                              ))}
+                            >
+                              Supprimer
+                            </button>
+                          )}
+                        </>
                   )}
                 </div>
                 <p>{project.description ?? "Aucune description renseignée."}</p>
@@ -286,7 +381,7 @@ function ProjectDetailsPage() {
                 <button
                   type="button"
                   className={style.aiButton}
-                  onClick={() => setIsAiNoticeOpen(true)}
+                  onClick={openAiModal}
                 >
                   <svg aria-hidden="true" viewBox="0 0 16 16">
                     <path d="m8 1 1.5 5.5L15 8l-5.5 1.5L8 15 6.5 9.5 1 8l5.5-1.5L8 1Z" />
@@ -442,105 +537,18 @@ function ProjectDetailsPage() {
                 !tasksError &&
                 taskView === "list" &&
                 filteredTasks.length > 0 && (
-                  <div className={style.taskList}>
-                    {filteredTasks.map((task) => (
-                      <article className={style.taskCard} key={task.id}>
-                        <div className={style.taskHeading}>
-                          <div className={style.taskTitle}>
-                            <h3>{task.title}</h3>
-                            <span
-                              className={`${style.taskStatus} ${taskStatusStyles[task.status]}`}
-                            >
-                              {taskStatusLabels[task.status]}
-                            </span>
-                          </div>
-
-                          <details className={style.taskMenu}>
-                            <summary aria-label={`Actions pour ${task.title}`}>
-                              <svg aria-hidden="true" viewBox="0 0 16 16">
-                                <circle cx="3" cy="8" r="1" />
-                                <circle cx="8" cy="8" r="1" />
-                                <circle cx="13" cy="8" r="1" />
-                              </svg>
-                            </summary>
-                            <div className={style.taskMenuItems}>
-                              <button
-                                type="button"
-                                onClick={(event) => {
-                                  event.currentTarget
-                                    .closest("details")
-                                    ?.removeAttribute("open");
-                                  setEditingTask(task);
-                                }}
-                              >
-                                Modifier la tâche
-                              </button>
-                            </div>
-                          </details>
-                        </div>
-
-                        {task.description && (
-                          <p className={style.taskDescription}>
-                            {task.description}
-                          </p>
-                        )}
-
-                        <div className={style.taskMetadata}>
-                          <span className={style.dueDate}>
-                            Échéance :{" "}
-                            <Image
-                              src={calendar}
-                              width={10}
-                              height={10}
-                              alt=""
-                            ></Image>{" "}
-                            {formatDueDate(task.dueDate)}
-                          </span>
-
-                          <div className={style.assignedTo}>
-                            <span>Assigné à :</span>
-                            {task.assignees.length > 0 ? (
-                              task.assignees.map((assignee) => (
-                                <span
-                                  className={style.assignee}
-                                  key={assignee.id}
-                                  title={
-                                    assignee.user.name ?? assignee.user.email
-                                  }
-                                >
-                                  <span
-                                    className={style.assigneeAvatar}
-                                    aria-hidden="true"
-                                  >
-                                    {getInitials(
-                                      assignee.user.name,
-                                      assignee.user.email,
-                                    )}
-                                  </span>
-                                  <span className={style.assigneeName}>
-                                    {assignee.user.name?.trim() ||
-                                      assignee.user.email}
-                                  </span>
-                                </span>
-                              ))
-                            ) : (
-                              <span>Personne</span>
-                            )}
-                          </div>
-                        </div>
-
-                        <TaskComments
-                          projectId={project.id}
-                          task={task}
-                          currentUser={currentUser}
-                          currentUserError={currentUserError}
-                          onCommentCreated={(comment) =>
-                            handleCommentCreated(task.id, comment)
-                          }
-                        />
-                      </article>
-                    ))}
-                  </div>
+                  <ProjectTaskList
+                    tasks={filteredTasks}
+                    projectId={project.id}
+                    currentUser={currentUser}
+                    currentUserError={currentUserError}
+                    onEditTask={setEditingTask}
+                    onDeleteTask={handleDeleteTask}
+                    onCommentCreated={handleCommentCreated}
+                    onCommentUpdated={handleCommentUpdated}
+                    onCommentDeleted={handleCommentDeleted}
+                    isProjectAdmin={project.userRole === "ADMIN"}
+                  />
                 )}
 
               {!tasksLoading &&
@@ -565,6 +573,9 @@ function ProjectDetailsPage() {
           submitLabel="Enregistrer"
           initialName={project.name}
           initialDescription={project.description ?? ""}
+          initialCollaborators={project.members.map((member) => member.user)}
+          excludeUserId={project.owner.id}
+          isEditing
           onClose={() => setIsProjectFormOpen(false)}
           onSubmit={handleSaveProject}
         />
@@ -585,40 +596,12 @@ function ProjectDetailsPage() {
         />
       )}
 
-      {isAiNoticeOpen && (
-        <div className={style.aiOverlay}>
-          <section
-            className={style.aiDialog}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="ai-dialog-title"
-          >
-            <header>
-              <h2 id="ai-dialog-title">Concevoir une tâche avec l’IA</h2>
-              <button
-                type="button"
-                aria-label="Fermer"
-                onClick={() => setIsAiNoticeOpen(false)}
-              >
-                ×
-              </button>
-            </header>
-            <p>
-              La génération par IA n’est pas encore connectée. Vous pouvez créer
-              votre tâche manuellement dès maintenant.
-            </p>
-            <button
-              type="button"
-              className={style.aiManualButton}
-              onClick={() => {
-                setIsAiNoticeOpen(false);
-                openCreateTask();
-              }}
-            >
-              Créer une tâche manuellement
-            </button>
-          </section>
-        </div>
+      {isAiModalOpen && project && (
+        <AiTaskModal
+          projectId={project.id}
+          onClose={() => setIsAiModalOpen(false)}
+          onTasksAdded={handleAiTasksAdded}
+        />
       )}
     </main>
   );

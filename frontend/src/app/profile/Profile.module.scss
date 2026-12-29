@@ -1,0 +1,144 @@
+@use "../../assets/styles/variables" as variables;
+
+.page {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background: #f7f8fa;
+}
+
+.content {
+  width: min(850px, calc(100% - 96px));
+  flex: 1;
+  margin: 28px auto 48px;
+}
+
+.profileCard {
+  padding: 28px;
+  border: 1px solid #e6e8eb;
+  border-radius: 7px;
+  background: variables.$color-white;
+}
+
+.profileHeader {
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0 0 4px;
+    color: variables.$color-black;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    color: variables.$color-gray;
+    font-size: 11px;
+  }
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+
+  label {
+    display: grid;
+    gap: 6px;
+    color: variables.$color-black;
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  input {
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 10px;
+    border: 1px solid #e1e4e8;
+    border-radius: 5px;
+    background: variables.$color-white;
+    color: variables.$color-gray;
+    font: inherit;
+    font-size: 11px;
+
+    &:focus-visible {
+      outline: 3px solid rgb(211 89 11 / 25%);
+      outline-offset: 1px;
+    }
+
+    &::placeholder {
+      color: variables.$color-gray;
+      letter-spacing: 2px;
+    }
+  }
+}
+
+.submitButton {
+  justify-self: start;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 5px;
+  background: #1d1d1f;
+  color: variables.$color-white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+}
+
+.message {
+  color: variables.$color-gray;
+  font-size: 13px;
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+  font-size: 11px;
+}
+
+.success {
+  margin: 0;
+  color: #18743a;
+  font-size: 11px;
+}
+
+.footer {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px max(24px, calc((100% - 1120px) / 2));
+  border-top: 1px solid #eceef1;
+  background: variables.$color-white;
+  color: variables.$color-gray;
+  font-size: 11px;
+}
+
+.footerBrand {
+  color: #191919;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.07em;
+}
+
+@media (max-width: 640px) {
+  .content {
+    width: calc(100% - 32px);
+    margin-top: 20px;
+  }
+
+  .profileCard {
+    padding: 20px 16px;
+  }
+
+  .footer {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}

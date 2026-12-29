@@ -87,6 +87,17 @@
   font-size: 12px;
   font-weight: 600;
   justify-self: end;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 3px solid rgb(211 89 11 / 35%);
+    outline-offset: 2px;
+  }
+}
+
+.avatarActive {
+  background: variables.$color-titre;
+  color: variables.$color-white;
 }
 
 .profile {

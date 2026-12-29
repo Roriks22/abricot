@@ -1,8 +1,8 @@
 # Abricot.co — API back-end (Node.js / Express)
 
 API REST de l'application **Abricot.co**, SaaS de gestion de projets et de tâches.
-Ce dépôt est le **starter back-end de l'option Full JS** : une partie de l'API est déjà opérationnelle,
-une pull request d'un collègue est en attente de revue, et certaines fonctionnalités restent à développer.
+Elle fournit l'authentification, la gestion des projets, des tâches, des commentaires,
+des rôles par projet, du tableau de bord personnel et de la génération IA.
 
 > Stack : Node.js 20+, Express 5, Prisma 6 (SQLite), JWT, Swagger (OpenAPI 3).
 
@@ -13,6 +13,7 @@ une pull request d'un collègue est en attente de revue, et certaines fonctionna
 ```bash
 # 1. Variables d'environnement : copiez le fichier d'exemple puis changez JWT_SECRET
 cp .env.example .env
+# Ajoutez OPENAI_API_KEY au .env pour activer la génération de tâches par IA
 
 # 2. Dépendances
 npm install
@@ -32,25 +33,26 @@ npm run dev
 L'URL de l'API utilisée par Swagger suit la variable `PORT` du fichier `.env` (8000 par défaut).
 Pour lancer la documentation, démarrez l'API avec `npm run dev`, puis ouvrez `/api-docs`.
 
-| Script | Rôle |
-|---|---|
-| `npm run dev` | Démarre l'API avec rechargement automatique |
-| `npm start` | Démarre l'API |
-| `npm run setup` | Génère le client Prisma, applique les migrations et peuple la base |
-| `npm run seed` | Réinitialise les données de test (⚠️ vide la base) |
-| `npm run db:studio` | Ouvre Prisma Studio pour explorer la base |
-| `npm run lint` | Analyse statique du code (ESLint) |
+| Script              | Rôle                                                               |
+| ------------------- | ------------------------------------------------------------------ |
+| `npm run dev`       | Démarre l'API avec rechargement automatique                        |
+| `npm start`         | Démarre l'API                                                      |
+| `npm run setup`     | Génère le client Prisma, applique les migrations et peuple la base |
+| `npm run seed`      | Réinitialise les données de test (⚠️ vide la base)                 |
+| `npm run db:studio` | Ouvre Prisma Studio pour explorer la base                          |
+| `npm run lint`      | Analyse statique du code (ESLint)                                  |
+| `npm test`          | Exécute les tests unitaires Node.js                                |
 
 ### Comptes de test
 
 Tous les comptes ont le mot de passe **`P@ssword123`**.
 
-| Utilisateur | Email | Rôle notable |
-|---|---|---|
-| Alice Martin | alice@example.com | Propriétaire du projet « Application E-commerce » |
-| Bob Dupont | bob@example.com | Administrateur du projet « Application E-commerce » |
-| Caroline Leroy | caroline@example.com | Contributrice du projet « Application E-commerce » |
-| Emma Rousseau | emma@example.com | Propriétaire du projet « Système de Gestion RH » |
+| Utilisateur    | Email                | Rôle notable                                        |
+| -------------- | -------------------- | --------------------------------------------------- |
+| Alice Martin   | alice@example.com    | Propriétaire du projet « Application E-commerce »   |
+| Bob Dupont     | bob@example.com      | Administrateur du projet « Application E-commerce » |
+| Caroline Leroy | caroline@example.com | Contributrice du projet « Application E-commerce »  |
+| Emma Rousseau  | emma@example.com     | Propriétaire du projet « Système de Gestion RH »    |
 
 Les autres comptes (david, francois, gabrielle, henri, isabelle, jacques @example.com) sont membres d'autres projets.
 
@@ -82,17 +84,17 @@ src/
 
 Tous les utilisateurs ont le même compte ; leurs droits dépendent de leur rôle **dans chaque projet**.
 
-| Action | Propriétaire | Administrateur | Contributeur | Non-membre |
-|---|:-:|:-:|:-:|:-:|
-| Créer un projet (on en devient propriétaire) | ✅ | ✅ | ✅ | ✅ |
-| Consulter le projet et ses tâches | ✅ | ✅ | ✅ | ❌ 403 |
-| Modifier le projet | ✅ | ✅ | ❌ 403 | ❌ 403 |
-| Ajouter / retirer des contributeurs | ✅ | ✅ | ❌ 403 | ❌ 403 |
-| Supprimer le projet | ✅ | ❌ 403 | ❌ 403 | ❌ 403 |
-| Créer / modifier / supprimer une tâche | ✅ | ✅ | ✅ | ❌ 403 |
-| Commenter une tâche | ✅ | ✅ | ✅ | ❌ 403 |
-| Modifier un commentaire | auteur uniquement | auteur uniquement | auteur uniquement | ❌ |
-| Supprimer un commentaire | ✅ | ✅ | auteur uniquement | ❌ |
+| Action                                       |   Propriétaire    |  Administrateur   |   Contributeur    | Non-membre |
+| -------------------------------------------- | :---------------: | :---------------: | :---------------: | :--------: |
+| Créer un projet (on en devient propriétaire) |        ✅         |        ✅         |        ✅         |     ✅     |
+| Consulter le projet et ses tâches            |        ✅         |        ✅         |        ✅         |   ❌ 403   |
+| Modifier le projet                           |        ✅         |        ✅         |      ❌ 403       |   ❌ 403   |
+| Ajouter / retirer des contributeurs          |        ✅         |        ✅         |      ❌ 403       |   ❌ 403   |
+| Supprimer le projet                          |        ✅         |      ❌ 403       |      ❌ 403       |   ❌ 403   |
+| Créer / modifier / supprimer une tâche       |        ✅         |        ✅         |        ✅         |   ❌ 403   |
+| Commenter une tâche                          |        ✅         |        ✅         |        ✅         |   ❌ 403   |
+| Modifier un commentaire                      | auteur uniquement | auteur uniquement | auteur uniquement |     ❌     |
+| Supprimer un commentaire                     |        ✅         |        ✅         | auteur uniquement |     ❌     |
 
 Le propriétaire est exposé avec le rôle `ADMIN` dans le champ `userRole` des projets.
 
@@ -103,28 +105,30 @@ Le propriétaire est exposé avec le rôle `ADMIN` dans le champ `userRole` des 
 Toutes les routes, sauf `/auth/register`, `/auth/login` et `/health`, nécessitent le header
 `Authorization: Bearer <token>`.
 
-| | Méthode | Route | Description |
-|---|---|---|---|
-| ✅ | POST | `/auth/register` | Inscription |
-| ✅ | POST | `/auth/login` | Connexion |
-| ✅ | GET / PUT | `/auth/profile` | Lire / modifier son profil |
-| ✅ | PUT | `/auth/password` | Modifier son mot de passe |
-| ✅ | GET | `/users/search?query=` | Rechercher des utilisateurs (autocomplete) |
-| ✅ | GET / POST | `/projects` | Lister ses projets / créer un projet |
-| ✅ | GET / PUT / DELETE | `/projects/:id` | Détail / modification / suppression d'un projet |
-| ✅ | POST | `/projects/:id/contributors` | Ajouter un contributeur |
-| ✅ | DELETE | `/projects/:id/contributors/:userId` | Retirer un contributeur |
-| ✅ | GET | `/dashboard/assigned-tasks` | Tâches assignées (les plus urgentes d'abord) |
-| ✅ | GET | `/dashboard/projects-with-tasks` | Projets où l'on a des tâches assignées |
-| ✅ | GET | `/dashboard/stats` | Statistiques personnelles |
-| 🔍 | GET | `/projects/:id/tasks` | Tâches d'un projet — **PR `feature/tasks-read`** |
-| 🔍 | GET | `/projects/:id/tasks/:taskId` | Détail d'une tâche — **PR `feature/tasks-read`** |
-| 🛠️ | POST | `/projects/:id/tasks` | Créer une tâche — **à implémenter** |
-| 🛠️ | PUT / DELETE | `/projects/:id/tasks/:taskId` | Modifier / supprimer une tâche — **à implémenter** |
-| 🛠️ | GET / POST | `/projects/:id/tasks/:taskId/comments` | Lister / ajouter des commentaires — **à implémenter** |
-| 🛠️ | GET / PUT / DELETE | `/projects/:id/tasks/:taskId/comments/:commentId` | Détail / modification / suppression d'un commentaire — **à implémenter** |
+|     | Méthode            | Route                                             | Description                                                              |
+| --- | ------------------ | ------------------------------------------------- | ------------------------------------------------------------------------ |
+| ✅  | POST               | `/auth/register`                                  | Inscription                                                              |
+| ✅  | POST               | `/auth/login`                                     | Connexion                                                                |
+| ✅  | GET / PUT          | `/auth/profile`                                   | Lire / modifier son profil                                               |
+| ✅  | PUT                | `/auth/password`                                  | Modifier son mot de passe                                                |
+| ✅  | GET                | `/users/search?query=`                            | Rechercher des utilisateurs (autocomplete)                               |
+| ✅  | GET / POST         | `/projects`                                       | Lister ses projets / créer un projet                                     |
+| ✅  | GET / PUT / DELETE | `/projects/:id`                                   | Détail / modification / suppression d'un projet                          |
+| ✅  | POST               | `/projects/:id/contributors`                      | Ajouter un contributeur                                                  |
+| ✅  | DELETE             | `/projects/:id/contributors/:userId`              | Retirer un contributeur                                                  |
+| ✅  | GET                | `/dashboard/assigned-tasks`                       | Tâches assignées (les plus urgentes d'abord)                             |
+| ✅  | GET                | `/dashboard/projects-with-tasks`                  | Projets où l'on a des tâches assignées                                   |
+| ✅  | GET                | `/dashboard/stats`                                | Statistiques personnelles                                                |
+| ✅  | GET                | `/projects/:id/tasks`                             | Tâches d'un projet                                                        |
+| ✅  | GET                | `/projects/:id/tasks/:taskId`                     | Détail d'une tâche                                                        |
+| ✅  | POST               | `/projects/:id/tasks/generate`                    | Générer des propositions de tâches avec OpenAI                           |
+| ✅  | POST               | `/projects/:id/tasks`                             | Créer une tâche avec ses assignations                                     |
+| ✅  | PUT / DELETE       | `/projects/:id/tasks/:taskId`                     | Modifier / supprimer une tâche                                            |
+| ✅  | GET / POST         | `/projects/:id/tasks/:taskId/comments`            | Lister / ajouter des commentaires                                         |
+| ✅  | GET / PUT / DELETE | `/projects/:id/tasks/:taskId/comments/:commentId` | Lire / modifier / supprimer un commentaire                                |
 
-Les routes 🛠️ existent déjà mais répondent `501 NOT_IMPLEMENTED`.
+La génération de tâches nécessite une variable `OPENAI_API_KEY` configurée uniquement sur le serveur backend.
+Le prompt et le contexte du projet sont transmis à OpenAI pour produire les propositions.
 
 ### Format des réponses
 
@@ -140,48 +144,70 @@ Les routes 🛠️ existent déjà mais répondent `501 NOT_IMPLEMENTED`.
   "data": { "errors": [{ "field": "title", "message": "Le titre de la tâche est requis" }] } }
 ```
 
-| Code HTTP | Codes `error` utilisés |
-|---|---|
-| 400 | `VALIDATION_ERROR`, `INVALID_JSON`, `INVALID_QUERY`, `INVALID_ASSIGNEES` |
-| 401 | `UNAUTHORIZED`, `INVALID_CREDENTIALS`, `INVALID_CURRENT_PASSWORD` |
-| 403 | `FORBIDDEN` |
-| 404 | `NOT_FOUND`, `PROJECT_NOT_FOUND`, `TASK_NOT_FOUND`, `COMMENT_NOT_FOUND`, `USER_NOT_FOUND`, `MEMBER_NOT_FOUND` |
-| 409 | `EMAIL_ALREADY_EXISTS`, `USER_ALREADY_MEMBER` |
-| 500 | `INTERNAL_SERVER_ERROR` |
+| Code HTTP | Codes `error` utilisés                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| 400       | `VALIDATION_ERROR`, `INVALID_JSON`, `INVALID_QUERY`, `INVALID_ASSIGNEES`                                      |
+| 401       | `UNAUTHORIZED`, `INVALID_CREDENTIALS`, `INVALID_CURRENT_PASSWORD`                                             |
+| 403       | `FORBIDDEN`                                                                                                   |
+| 404       | `NOT_FOUND`, `PROJECT_NOT_FOUND`, `TASK_NOT_FOUND`, `COMMENT_NOT_FOUND`, `USER_NOT_FOUND`, `MEMBER_NOT_FOUND` |
+| 409       | `EMAIL_ALREADY_EXISTS`, `USER_ALREADY_MEMBER`                                                                 |
+| 500       | `INTERNAL_SERVER_ERROR`                                                                                       |
 
 ---
 
-## 🧭 Travail en cours sur ce dépôt
+## 🧭 Revue de la pull request `feature/tasks-read`
 
-### 1. Pull request à reviewer : `feature/tasks-read`
+La PR `feature/tasks-read` présente les routes de lecture des tâches. Elle doit être relue
+avant fusion avec `main`. Les points de revue sont notamment :
 
-Sami, développeur de l'équipe, a commencé la gestion des tâches sur la branche `feature/tasks-read`.
-Ouvrez une pull request `feature/tasks-read` → `main` sur votre dépôt GitHub en reprenant sa description ci-dessous,
-puis **reviewez-la avant toute fusion**.
+- le contrôle d'accès au projet ;
+- la vérification de l'appartenance de la tâche au projet ;
+- les codes HTTP et les réponses d'erreur ;
+- le tri par priorité puis par échéance ;
+- les performances des relations Prisma ;
+- la documentation OpenAPI.
 
-> **feat(tasks) : lecture des tâches d'un projet**
->
-> Ajoute les deux routes de lecture des tâches dont le front-end a besoin pour la page projet :
-> - `GET /projects/:id/tasks` : liste des tâches du projet, les plus urgentes en premier ;
-> - `GET /projects/:id/tasks/:taskId` : détail d'une tâche.
->
-> Chaque tâche est renvoyée avec son créateur, ses assignations et ses commentaires.
-> Les deux routes sont protégées par l'authentification et le contrôle d'accès au projet.
->
-> Testé avec Postman sur le jeu de données du seed.
+La revue doit être tracée sous forme de commentaires GitHub ou de revue de PR et distinguer
+les problèmes bloquants, les améliorations et les simples questions.
 
-Votre revue doit laisser une trace exploitable (commentaires de PR ou note de revue) et distinguer
-ce qui est bloquant, ce qui est à améliorer et les simples questions.
+## Architecture et choix techniques
 
-### 2. Fonctionnalités à développer
+Le back-end suit une séparation par responsabilités :
 
-Les endpoints 🛠️ du tableau ci-dessus : création, modification et suppression des tâches (avec leurs
-assignations), et gestion complète des commentaires. Les règles à respecter sont décrites dans la section
-« Droits d'accès » et dans les commentaires `TODO` des contrôleurs.
+- `routes/` déclare les endpoints et leurs schémas Swagger ;
+- `controllers/` contient la logique métier ;
+- `middleware/` vérifie le JWT et les droits d'accès au projet ;
+- `utils/` centralise validation, permissions, tri et format des réponses ;
+- `lib/prisma.js` expose le client Prisma partagé ;
+- `prisma/schema.prisma` définit les utilisateurs, projets, membres, tâches, assignations et commentaires.
 
-### 3. Documentation
+L'accès aux données utilise Prisma avec SQLite en développement. Les créations dépendantes
+de tâches et d'assignations sont réalisées dans une transaction Prisma. Les secrets sont
+chargés depuis `.env` et ne sont jamais retournés à l'API.
 
-Chaque route ajoutée ou modifiée doit être documentée dans Swagger (annotations `@openapi` dans `src/routes/`).
+## Justification des dépendances
+
+| Dépendance | Rôle |
+|---|---|
+| Express | Framework HTTP REST minimal pour Node.js |
+| Prisma | ORM, migrations et relations avec SQLite |
+| bcryptjs | Hachage des mots de passe |
+| jsonwebtoken | Authentification par JWT |
+| cors / helmet / morgan | CORS, sécurité HTTP et journalisation |
+| dotenv | Chargement des variables d'environnement |
+| swagger-jsdoc / swagger-ui-express | Documentation OpenAPI interactive |
+| nodemon / ESLint / globals | Développement, rechargement et qualité du code |
+
+## Tests
+
+```bash
+npm test
+npm run lint
+npm run setup
+```
+
+Les tests couvrent les validations, les règles de tri et les fonctions métier disponibles
+dans `test/`.
 
 ---
 

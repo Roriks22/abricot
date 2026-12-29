@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { ProjectUser } from "@/types/project";
-import type { Task, TaskInput, TaskPriority, TaskStatus } from "@/types/task";
+import type { Task, TaskInput, TaskStatus } from "@/types/task";
 import style from "./TaskFormModal.module.scss";
 
 type TaskFormModalProps = {
@@ -19,38 +19,53 @@ const statuses: Array<{ value: TaskStatus; label: string }> = [
   { value: "CANCELLED", label: "Annulée" },
 ];
 
-const priorities: Array<{ value: TaskPriority; label: string }> = [
-  { value: "LOW", label: "Basse" },
-  { value: "MEDIUM", label: "Moyenne" },
-  { value: "HIGH", label: "Haute" },
-  { value: "URGENT", label: "Urgente" },
-];
+const statusStyles: Record<TaskStatus, string> = {
+  TODO: style.statusTodo,
+  IN_PROGRESS: style.statusInProgress,
+  DONE: style.statusDone,
+  CANCELLED: style.statusCancelled,
+};
 
 function getDisplayName(user: ProjectUser) {
   return user.name?.trim() || user.email;
 }
 
 function TaskFormModal({ task, users, onClose, onSubmit }: TaskFormModalProps) {
+  const [title, setTitle] = useState(task?.title ?? "");
+  const [description, setDescription] = useState(task?.description ?? "");
+  const [dueDate, setDueDate] = useState(
+    task?.dueDate ? new Date(task.dueDate).toISOString().slice(0, 10) : "",
+  );
   const [selectedAssignees, setSelectedAssignees] = useState<string[]>(
     task?.assignees.map((assignee) => assignee.userId) ?? [],
   );
+  const [selectedStatus, setSelectedStatus] = useState<TaskStatus>(
+    task?.status ?? "TODO",
+  );
+  const [isAssigneeMenuOpen, setIsAssigneeMenuOpen] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  const visibleStatuses =
+    task?.status === "CANCELLED"
+      ? statuses
+      : statuses.filter((status) => status.value !== "CANCELLED");
+  const canCreateTask =
+    title.trim().length >= 2 && description.trim().length > 0 && dueDate !== "";
+
+  /** Transmet les valeurs au parent et affiche les éventuelles erreurs. */
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setIsSubmitting(true);
 
-    const formData = new FormData(event.currentTarget);
-    const dueDate = String(formData.get("dueDate") ?? "");
-
     try {
       await onSubmit({
-        title: String(formData.get("title") ?? "").trim(),
-        description: String(formData.get("description") ?? "").trim(),
-        status: String(formData.get("status")) as TaskStatus,
-        priority: String(formData.get("priority")) as TaskPriority,
+        title: title.trim(),
+        description: description.trim(),
+        status: selectedStatus,
+        priority: task?.priority ?? "MEDIUM",
         dueDate: dueDate ? new Date(`${dueDate}T12:00:00`).toISOString() : null,
         assigneeIds: selectedAssignees,
       });
@@ -65,9 +80,15 @@ function TaskFormModal({ task, users, onClose, onSubmit }: TaskFormModalProps) {
     }
   }
 
-  const dueDateValue = task?.dueDate
-    ? new Date(task.dueDate).toISOString().slice(0, 10)
-    : "";
+  /** Ajoute ou retire un utilisateur de la liste des personnes assignées. */
+  function toggleAssignee(userId: string, isSelected: boolean) {
+    setSelectedAssignees((current) =>
+      isSelected
+        ? [...current, userId]
+        : current.filter((selectedId) => selectedId !== userId),
+    );
+    if (task) setIsDirty(true);
+  }
 
   return (
     <div className={style.overlay}>
@@ -79,7 +100,7 @@ function TaskFormModal({ task, users, onClose, onSubmit }: TaskFormModalProps) {
       >
         <header className={style.header}>
           <h2 id="task-form-title">
-            {task ? "Modifier la tâche" : "Créer une tâche"}
+            {task ? "Modifier" : "Créer une tâche"}
           </h2>
           <button
             type="button"
@@ -91,76 +112,110 @@ function TaskFormModal({ task, users, onClose, onSubmit }: TaskFormModalProps) {
           </button>
         </header>
 
-        <form className={style.form} onSubmit={handleSubmit}>
+        <form
+          className={style.form}
+          onChange={() => {
+            if (task) setIsDirty(true);
+          }}
+          onSubmit={handleSubmit}
+        >
           <label>
-            Nom de la tâche
+            Titre{task ? "" : "*"}
             <input
               name="title"
               type="text"
               required
               minLength={2}
               maxLength={200}
-              defaultValue={task?.title ?? ""}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
             />
           </label>
 
           <label>
-            Description
+            Description{task ? "" : "*"}
             <textarea
               name="description"
-              rows={3}
+              rows={2}
+              required={!task}
               maxLength={1000}
-              defaultValue={task?.description ?? ""}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
             />
           </label>
 
-          <div className={style.fieldRow}>
-            <label>
-              Statut
-              <select name="status" defaultValue={task?.status ?? "TODO"}>
-                {statuses.map((status) => (
-                  <option value={status.value} key={status.value}>
-                    {status.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label>
-              Priorité
-              <select name="priority" defaultValue={task?.priority ?? "MEDIUM"}>
-                {priorities.map((priority) => (
-                  <option value={priority.value} key={priority.value}>
-                    {priority.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
           <label>
-            Échéance
-            <input name="dueDate" type="date" defaultValue={dueDateValue} />
+            Échéance{task ? "" : "*"}
+            <input
+              name="dueDate"
+              type="date"
+              required={!task}
+              value={dueDate}
+              onChange={(event) => setDueDate(event.target.value)}
+            />
           </label>
 
-          <fieldset className={style.assignees}>
-            <legend>Assigner à</legend>
-            {users.map((user) => (
-              <label className={style.assigneeOption} key={user.id}>
-                <input
-                  type="checkbox"
-                  checked={selectedAssignees.includes(user.id)}
-                  onChange={(event) => {
-                    setSelectedAssignees((current) =>
-                      event.target.checked
-                        ? [...current, user.id]
-                        : current.filter((userId) => userId !== user.id),
-                    );
+          <div className={style.assigneeField}>
+            <span>Assigné à :</span>
+            <div className={style.assigneeSelect}>
+              <button
+                type="button"
+                className={style.assigneeTrigger}
+                aria-expanded={isAssigneeMenuOpen}
+                aria-controls="task-assignees"
+                onClick={() => setIsAssigneeMenuOpen((isOpen) => !isOpen)}
+              >
+                <span>
+                  {selectedAssignees.length
+                    ? `${selectedAssignees.length} collaborateur${selectedAssignees.length > 1 ? "s" : ""}`
+                    : "Choisir un ou plusieurs collaborateurs"}
+                </span>
+                <svg aria-hidden="true" viewBox="0 0 16 16">
+                  <path d="m3 6 5 5 5-5" />
+                </svg>
+              </button>
+              {isAssigneeMenuOpen && (
+                <div
+                  className={style.assigneeOptions}
+                  id="task-assignees"
+                  role="group"
+                  aria-label="Collaborateurs assignés"
+                >
+                  {users.map((user) => (
+                    <label className={style.assigneeOption} key={user.id}>
+                      <input
+                        type="checkbox"
+                        checked={selectedAssignees.includes(user.id)}
+                        onChange={(event) =>
+                          toggleAssignee(user.id, event.target.checked)
+                        }
+                      />
+                      <span>{getDisplayName(user)}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <fieldset className={style.statusField}>
+            <legend>Statut :</legend>
+            <div className={style.statusOptions}>
+              {visibleStatuses.map((status) => (
+                <button
+                  type="button"
+                  key={status.value}
+                  className={`${style.statusOption} ${statusStyles[status.value]} ${task && selectedStatus === status.value ? style.statusSelected : ""}`}
+                  aria-pressed={selectedStatus === status.value}
+                  onClick={() => {
+                    setSelectedStatus(status.value);
+                    if (task) setIsDirty(true);
                   }}
-                />
-                <span>{getDisplayName(user)}</span>
-              </label>
-            ))}
+                >
+                  {status.label}
+                </button>
+              ))}
+            </div>
           </fieldset>
 
           {error && (
@@ -169,26 +224,25 @@ function TaskFormModal({ task, users, onClose, onSubmit }: TaskFormModalProps) {
             </p>
           )}
 
-          <div className={style.actions}>
-            <button
-              type="button"
-              className={style.cancelButton}
-              onClick={onClose}
-              disabled={isSubmitting}
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              className={style.submitButton}
-              disabled={isSubmitting}
-            >
-              {isSubmitting
-                ? "Enregistrement..."
-                : task
-                  ? "Enregistrer"
-                  : "Créer la tâche"}
-            </button>
+          <div className={`${style.actions} ${task ? style.editActions : ""}`}>
+            {!task && (
+              <button
+                type="submit"
+                className={style.submitButton}
+                disabled={isSubmitting || !canCreateTask}
+              >
+                {isSubmitting ? "Ajout..." : "+ Ajouter une tâche"}
+              </button>
+            )}
+            {task && (
+              <button
+                type="submit"
+                className={style.submitButton}
+                disabled={isSubmitting || !isDirty}
+              >
+                {isSubmitting ? "Enregistrement..." : "Enregistrer"}
+              </button>
+            )}
           </div>
         </form>
       </section>

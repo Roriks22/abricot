@@ -56,6 +56,17 @@ export interface TaskInput {
   assigneeIds: string[];
 }
 
+export interface AiTaskSuggestion {
+  title: string;
+  description: string;
+}
+
+export interface AiTaskSuggestionsResponse {
+  success: boolean;
+  message: string;
+  data: { tasks: AiTaskSuggestion[] };
+}
+
 export interface TaskResponse {
   success: boolean;
   message: string;
@@ -79,5 +90,21 @@ export interface ProjectTasksResponse {
   message: string;
   data: {
     tasks: Task[];
+  };
+}
+
+export interface DashboardProject {
+  id: string;
+  name: string;
+  description: string | null;
+  owner: TaskUser;
+  tasks: Task[];
+}
+
+export interface ProjectsWithTasksResponse {
+  success: boolean;
+  message: string;
+  data: {
+    projects: DashboardProject[];
   };
 }

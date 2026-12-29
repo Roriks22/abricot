@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import style from "./styles/DashboardTasks.module.scss";
 import { getAssignedTasks } from "@/services/task";
 import type { Task, TaskStatus } from "@/types/task";
@@ -43,7 +44,7 @@ function DashboardTasks() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [view, setView] = useState<"list" | "kanban">("list");
+  const [view, setView] = useState<"list" | "kanban" | "projects">("list");
 
   useEffect(() => {
     async function loadTasks() {
@@ -77,9 +78,21 @@ function DashboardTasks() {
     );
   }, [search, tasks]);
 
+  const monthTasks = useMemo(() => {
+    const today = new Date();
+    return filteredTasks.filter((task) => {
+      if (!task.dueDate) return false;
+      const dueDate = new Date(task.dueDate);
+      return (
+        dueDate.getFullYear() === today.getFullYear() &&
+        dueDate.getMonth() === today.getMonth()
+      );
+    });
+  }, [filteredTasks]);
+
   const kanbanColumnsWithTasks = kanbanColumns.map((column) => ({
     ...column,
-    tasks: filteredTasks.filter((task) => task.status === column.status),
+    tasks: monthTasks.filter((task) => task.status === column.status),
   }));
 
   return (
@@ -110,7 +123,7 @@ function DashboardTasks() {
       </div>
 
       <div
-        className={`${style.panel} ${view === "kanban" ? style.kanbanPanel : ""}`}
+        className={`${style.panel} ${view !== "list" ? style.kanbanPanel : ""}`}
       >
         {view === "list" && (
           <div className={style.panelHeader}>
@@ -194,101 +207,101 @@ function DashboardTasks() {
                   >
                     {statusLabels[task.status]}
                   </span>
-                  <button
+                  <Link
                     className={style.viewTask}
-                    type="button"
-                    disabled
-                    title="Les détails de tâche seront disponibles prochainement."
+                    href={`/projects/${encodeURIComponent(task.projectId)}#task-${encodeURIComponent(task.id)}`}
+                    aria-label={`Voir la tâche ${task.title} dans le projet ${task.project.name}`}
                   >
                     Voir
-                  </button>
+                  </Link>
                 </div>
               </article>
             ))}
           </div>
         )}
-        {!loading &&
-          !error &&
-          filteredTasks.length > 0 &&
-          view === "kanban" && (
-            <div className={style.kanbanBoard}>
-              {kanbanColumnsWithTasks.map((column) => (
-                <section
-                  className={style.kanbanColumn}
-                  key={column.status}
-                  aria-label={column.title}
-                >
-                  <header className={style.kanbanColumnHeader}>
-                    <h3>{column.title}</h3>
-                    <span>{column.tasks.length}</span>
-                  </header>
-                  <div className={style.kanbanColumnTasks}>
-                    {column.tasks.map((task) => (
-                      <article
-                        className={`${style.taskCard} ${style.kanbanTaskCard}`}
-                        key={task.id}
-                      >
-                        <div className={style.kanbanTaskHeading}>
-                          <div className={style.taskInfo}>
-                            <h3>{task.title}</h3>
-                          </div>
-                          <span
-                            className={`${style.status} ${statusStyles[task.status]}`}
-                          >
-                            {statusLabels[task.status]}
-                          </span>
+        {!loading && !error && monthTasks.length > 0 && view === "kanban" && (
+          <div className={style.kanbanBoard}>
+            {kanbanColumnsWithTasks.map((column) => (
+              <section
+                className={style.kanbanColumn}
+                key={column.status}
+                aria-label={column.title}
+              >
+                <header className={style.kanbanColumnHeader}>
+                  <h3>{column.title}</h3>
+                  <span>{column.tasks.length}</span>
+                </header>
+                <div className={style.kanbanColumnTasks}>
+                  {column.tasks.map((task) => (
+                    <article
+                      className={`${style.taskCard} ${style.kanbanTaskCard}`}
+                      key={task.id}
+                    >
+                      <div className={style.kanbanTaskHeading}>
+                        <div className={style.taskInfo}>
+                          <h3>{task.title}</h3>
                         </div>
-
-                        {task.description && (
-                          <p className={style.kanbanTaskDescription}>
-                            {task.description}
-                          </p>
-                        )}
-
-                        <div className={style.metadata}>
-                          <span className={style.metaItem}>
-                            <svg aria-hidden="true" viewBox="0 0 16 16">
-                              <path d="M1.5 4.5h5l1.5 1.5h6.5v7h-13z" />
-                              <path d="M1.5 4.5V3h5l1.5 1.5" />
-                            </svg>
-                            {task.project.name}
-                          </span>
-                          <span className={style.metaItem}>
-                            <svg aria-hidden="true" viewBox="0 0 16 16">
-                              <rect
-                                x="2"
-                                y="3.5"
-                                width="12"
-                                height="11"
-                                rx="1.5"
-                              />
-                              <path d="M5 2v3M11 2v3M2 6.5h12" />
-                            </svg>
-                            {formatDueDate(task.dueDate)}
-                          </span>
-                          <span className={style.metaItem}>
-                            <svg aria-hidden="true" viewBox="0 0 16 16">
-                              <path d="M2 2.5h12v8H8l-3.5 3v-3H2z" />
-                            </svg>
-                            {task.comments.length}
-                          </span>
-                        </div>
-
-                        <button
-                          className={`${style.viewTask} ${style.kanbanViewTask}`}
-                          type="button"
-                          disabled
-                          title="Les détails de tâche seront disponibles prochainement."
+                        <span
+                          className={`${style.status} ${statusStyles[task.status]}`}
                         >
-                          Voir
-                        </button>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-          )}
+                          {statusLabels[task.status]}
+                        </span>
+                      </div>
+
+                      {task.description && (
+                        <p className={style.kanbanTaskDescription}>
+                          {task.description}
+                        </p>
+                      )}
+
+                      <div className={style.metadata}>
+                        <span className={style.metaItem}>
+                          <svg aria-hidden="true" viewBox="0 0 16 16">
+                            <path d="M1.5 4.5h5l1.5 1.5h6.5v7h-13z" />
+                            <path d="M1.5 4.5V3h5l1.5 1.5" />
+                          </svg>
+                          {task.project.name}
+                        </span>
+                        <span className={style.metaItem}>
+                          <svg aria-hidden="true" viewBox="0 0 16 16">
+                            <rect
+                              x="2"
+                              y="3.5"
+                              width="12"
+                              height="11"
+                              rx="1.5"
+                            />
+                            <path d="M5 2v3M11 2v3M2 6.5h12" />
+                          </svg>
+                          {formatDueDate(task.dueDate)}
+                        </span>
+                        <span className={style.metaItem}>
+                          <svg aria-hidden="true" viewBox="0 0 16 16">
+                            <path d="M2 2.5h12v8H8l-3.5 3v-3H2z" />
+                          </svg>
+                          {task.comments.length}
+                        </span>
+                      </div>
+
+                      <Link
+                        className={`${style.viewTask} ${style.kanbanViewTask}`}
+                        href={`/projects/${encodeURIComponent(task.projectId)}#task-${encodeURIComponent(task.id)}`}
+                        aria-label={`Voir la tâche ${task.title} dans le projet ${task.project.name}`}
+                      >
+                        Voir
+                      </Link>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        )}
+        {!loading && !error && monthTasks.length === 0 && view === "kanban" && (
+          <p className={style.message}>
+            Aucune tâche assignée avec une échéance ce mois-ci.
+          </p>
+        )}
       </div>
     </section>
   );

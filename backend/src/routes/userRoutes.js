@@ -8,7 +8,7 @@ const router = Router();
  * @openapi
  * /users/search:
  *   get:
- *     summary: Rechercher des utilisateurs par nom ou email (autocomplete, 10 résultats max.)
+ *     summary: Lister les utilisateurs disponibles ou rechercher par nom/email
  *     tags: [Utilisateurs]
  *     parameters:
  *       - in: query

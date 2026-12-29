@@ -46,3 +46,11 @@ export interface ProjectDetailsResponse {
     project: Project;
   };
 }
+
+export interface ProjectMemberResponse {
+  success: boolean;
+  message: string;
+  data: {
+    member: ProjectMember;
+  };
+}

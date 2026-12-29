@@ -6,6 +6,7 @@ import {
   updateTask,
   deleteTask,
 } from "../controllers/taskController.js";
+import { generateTaskSuggestions } from "../controllers/aiTaskController.js";
 import commentRoutes from "./commentRoutes.js";
 
 // mergeParams : donne accès au paramètre :id défini dans projectRoutes
@@ -39,6 +40,30 @@ const router = Router({ mergeParams: true });
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/ProjectNotFound' }
+ *
+ * /projects/{id}/tasks/generate:
+ *   post:
+ *     summary: Générer des propositions de tâches avec OpenAI
+ *     tags: [Tâches]
+ *     parameters:
+ *       - $ref: '#/components/parameters/ProjectId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [prompt]
+ *             properties:
+ *               prompt: { type: string, minLength: 3, maxLength: 2000 }
+ *     responses:
+ *       200:
+ *         description: Propositions de tâches générées
+ *       400: { $ref: '#/components/responses/ValidationFailed' }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       503:
+ *         description: La clé API OpenAI n'est pas configurée
  *
  * /projects/{id}/tasks/{taskId}:
  *   get:
@@ -74,6 +99,7 @@ const router = Router({ mergeParams: true });
 
 router.get("/", getTasks);
 router.get("/:taskId", getTask);
+router.post("/generate", generateTaskSuggestions);
 
 /**
  * @openapi
