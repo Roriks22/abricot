@@ -43,7 +43,7 @@ Lighthouse n'a pas encore été lancé dans ce dépôt. Avant dépôt, lancer l'
 Lighthouse sur les pages `/`, `/dashboard`, `/projects` et `/projects/<id>` en modes bureau
 et mobile. Conserver les résultats avec ce rapport.
 
-## Points à confirmer manuellement
+## Points confirmer
 
 - contraste des couleurs orange/blanc ;
 - contraste des badges de statut ;
