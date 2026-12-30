@@ -38,10 +38,31 @@ viewports reste à effectuer avec Lighthouse, Wave ou les outils navigateur.
 
 ### Performance
 
-Les vérifications disponibles portent actuellement sur le build Next.js et les tests.
-Lighthouse n'a pas encore été lancé dans ce dépôt. Avant dépôt, lancer l'application puis
-Lighthouse sur les pages `/`, `/dashboard`, `/projects` et `/projects/<id>` en modes bureau
-et mobile. Conserver les résultats avec ce rapport.
+Lighthouse doit être exécuté sur le serveur de production Next.js, et non sur `next dev` :
+le serveur de développement ajoute notamment son WebSocket, ses ressources de diagnostic et
+des réponses non mises en cache, ce qui fausse les mesures de JavaScript, de cache et de
+chargement. Arrêter d'abord le serveur de développement (`Ctrl+C`) pour libérer le port avant
+de construire et lancer la production :
+
+```bash
+cd frontend
+npm run build
+npm start
+```
+
+Vérifier le port annoncé par `npm start` et auditer exactement cette URL : si le port par défaut
+est encore occupé, Next.js peut en choisir un autre, laissant l'ancien serveur de développement
+accessible sur `localhost:3000`. Utiliser aussi un profil Chrome sans extensions (ou vérifier
+qu'elles sont désactivées en navigation privée), car elles peuvent ajouter du JavaScript, des
+tâches longues et des décalages de mise en page.
+
+Lancer Lighthouse sur `/`, `/dashboard`, `/projects` et `/projects/<id>` en modes bureau et
+mobile, en conservant les mêmes conditions entre les comparaisons. Le rapport du 30 décembre
+2026 fourni pendant le diagnostic ne constitue pas une mesure de référence de la production :
+il signale les bundles Next de développement et les extensions Chrome, dont 462 ms de tâches
+principales et plus de 1,7 Mo de JavaScript inutilisé. Réévaluer les alertes JavaScript, police,
+cache, décalages de mise en page et tâches principales sans ces facteurs avant d'en déduire une
+modification du code.
 
 ## Points confirmer
 

@@ -96,7 +96,7 @@ function DashboardTasks() {
   }));
 
   return (
-    <section className={style.tasks} aria-labelledby="assigned-tasks-title">
+    <section className={style.tasks} aria-label="Mes tâches assignées">
       <div className={style.viewSwitcher} aria-label="Affichage des tâches">
         <button
           type="button"

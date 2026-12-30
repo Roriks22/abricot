@@ -21,6 +21,7 @@ function DashboardNavigation({
 }: DashboardNavigationProps) {
   const [user, setUser] = useState<User | null>(null);
   const [profileError, setProfileError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     getCurrentUser()
@@ -31,8 +32,16 @@ function DashboardNavigation({
             ? loadError.message
             : "Impossible de charger votre profil.",
         );
+      })
+      .finally(() => {
+        setIsLoading(false);
       });
   }, []);
+
+  const userInitials = user ? getUserInitials(user) : "?";
+  const profileLabel = user
+    ? `${userInitials}, profil de ${getUserDisplayName(user)}`
+    : `${userInitials}, profil utilisateur`;
 
   return (
     <nav className={style.navigation} aria-label="Navigation principale">
@@ -76,14 +85,10 @@ function DashboardNavigation({
           <Link
             href="/profile"
             className={`${style.avatar} ${activePage === "profile" ? style.avatarActive : ""}`}
-            aria-label={
-              user
-                ? `Profil de ${getUserDisplayName(user)}`
-                : "Profil utilisateur"
-            }
+            aria-label={profileLabel}
             aria-current={activePage === "profile" ? "page" : undefined}
           >
-            {user ? getUserInitials(user) : "?"}
+            {!isLoading && userInitials}
           </Link>
         </div>
       </div>
